@@ -10,10 +10,11 @@ if (!File.Exists(document) || !File.Exists(Path.Combine(project, library + ".csp
     throw new ArgumentException("The spec and client project must exist.");
 
 // The lock file records the relative spec path. Keep the same layout in CI and local builds.
-File.Copy(document, Path.Combine(project, "openapi.json"), overwrite: true);
+var spec = Path.Combine(project, "openapi.json");
+File.Copy(document, spec, overwrite: true);
 var start = new ProcessStartInfo("dotnet") { UseShellExecute = false };
 foreach (string argument in new[] { "tool", "run", "kiota", "--", "generate", "--language", "CSharp",
-    "--openapi", Path.Combine(project, "openapi.json"), "--namespace-name", library,
+    "--openapi", spec, "--namespace-name", library,
     "--class-name", "SignalRRelayOpenApiClient", "--output", Path.Combine(project, "Generated"),
     "--exclude-backward-compatible", "--clean-output" })
     start.ArgumentList.Add(argument);
